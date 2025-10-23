@@ -134,16 +134,6 @@ class ConsoleRenderer(Renderer):
         else:
             return ""
 
-    def default_processors(self) -> ProcessorList:
-        return [
-            processors.remove_importlib,
-            processors.merge_consecutive_self_time,
-            processors.aggregate_repeated_calls,
-            processors.group_library_frames_processor,
-            processors.remove_unnecessary_self_time_nodes,
-            processors.remove_irrelevant_nodes,
-        ]
-
     class colors_enabled:
         red = "\033[31m"
         green = "\033[32m"
