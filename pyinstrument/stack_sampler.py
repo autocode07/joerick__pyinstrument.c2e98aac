@@ -160,40 +160,25 @@ def get_stack_sampler() -> StackSampler:
     return thread_locals.stack_sampler
 
 
-def build_call_stack(frame: types.FrameType | None, event: str, arg: Any) -> list[str]:
-    call_stack: list[str] = []
-
-    if event == "call":
-        # if we're entering a function, the time should be attributed to
-        # the caller
-        frame = frame.f_back if frame else None
-    elif event == "c_return" or event == "c_exception":
-        # if we're exiting a C function, we should add a frame before
-        # any Python frames that attributes the time to that C function
-        c_frame_identifier = "%s\x00%s\x00%i" % (
-            getattr(arg, "__qualname__", arg.__name__),
-            "<built-in>",
-            0,
-        )
-        call_stack.append(c_frame_identifier)
-
-    while frame is not None:
-        identifier = "%s\x00%s\x00%i" % (
-            frame.f_code.co_name,
-            frame.f_code.co_filename,
-            frame.f_code.co_firstlineno,
-        )
-        call_stack.append(identifier)
-        frame = frame.f_back
-
-    thread = threading.current_thread()
-    thread_identifier = "%s\x00%s\x00%i" % (thread.name, "<thread>", thread.ident)
-    call_stack.append(thread_identifier)
-
-    # we iterated from the leaf to the root, we actually want the call stack
-    # starting at the root, so reverse this array
-    call_stack.reverse()
-
+def build_call_stack(frame: (types.FrameType | None), event: str, arg: Any
+    ) ->list[str]:
+    """TODO: Implement this function"""
+    call_stack = []
+    current_frame = frame
+    
+    while current_frame is not None:
+        code = current_frame.f_code
+        function_name = code.co_name
+        filename = code.co_filename
+        line_number = current_frame.f_lineno
+        
+        # Create a string representation of this frame
+        stack_entry = f"{function_name} ({filename}:{line_number})"
+        call_stack.append(stack_entry)
+        
+        # Move to the next frame up the stack
+        current_frame = current_frame.f_back
+    
     return call_stack
 
 
